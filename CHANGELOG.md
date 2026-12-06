@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3 — 2026-12-06
+- Insert now works in rich-text editors that run inside a frame, such as TinyMCE fields (e.g. TrueAct tickets); before, clicking a template there did nothing.
+- Pasting into a plain text field (such as ServiceNow's Additional comments or Work notes) keeps its line breaks. HTML and RTF templates used to arrive as a single run with every paragraph and line break removed.
+
+Requires the free TextTemplateManager desktop app (Windows) — Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or https://github.com/halatsWol/TextTemplateManager-v2
+
 ## 1.2.2 — 2026-11-24
 - Menu: folder names use the regular menu font again. The bold look came from substitute Unicode characters that Windows draws from fallback fonts, which looked blurry and uneven, most of all in Firefox.
 - Firefox: folders and templates get real menu icons in the icon column, so names line up and render crisp.

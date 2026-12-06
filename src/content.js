@@ -128,24 +128,30 @@
 
   // ---- rich (HTML) ----
   function pasteRich(el, html, plain) {
+    // Plain fields (input/textarea) can't hold markup. Insert the text form directly — with its line
+    // breaks intact (htmlToPlain rebuilds them) — instead of firing a synthetic rich paste, which a
+    // page's own paste handler can swallow and reinsert wrong (ServiceNow's journal textarea flattens
+    // the newlines that way).
+    if (!el.isContentEditable) return insertPlain(el, plain);
+
     const dt = new DataTransfer();
     dt.setData("text/html", html);
     dt.setData("text/plain", plain);
     if (firePaste(el, dt)) return true;
 
-    // Fallbacks: contenteditable -> insertHTML; input/textarea -> plain text.
-    if (el.isContentEditable) {
-      if (execInsert("insertHTML", html)) return true;
-      return insertPlain(el, plain);
-    }
+    // Fallbacks for a contenteditable that didn't consume the paste.
+    if (execInsert("insertHTML", html)) return true;
     return insertPlain(el, plain);
   }
 
   // ---- RTF (kept as RTF; text/plain fallback is a best-effort strip) ----
   function pasteRtf(el, rtf) {
+    const plain = stripRtf(rtf);
+    // input/textarea can't hold RTF — insert the plain-text form (newlines preserved) directly.
+    if (!el.isContentEditable) return insertPlain(el, plain);
+
     const dt = new DataTransfer();
     dt.setData("text/rtf", rtf);
-    const plain = stripRtf(rtf);
     dt.setData("text/plain", plain);
     if (firePaste(el, dt)) return true;
     return insertPlain(el, plain);
@@ -203,9 +209,41 @@
   }
 
   // ---- text utilities ----
+  // HTML -> plain text that keeps the line structure a plain field (input/textarea) would otherwise
+  // lose: textContent alone drops every block boundary and <br>. Walk the tree, turn <br> and the edges
+  // of block elements into newlines, and render like a browser would — collapse whitespace-only
+  // indentation between tags (but keep <pre> verbatim) so pretty-printed source doesn't add blank lines.
+  const PLAIN_BLOCK_TAGS = new Set([
+    "ADDRESS", "ARTICLE", "ASIDE", "BLOCKQUOTE", "DD", "DIV", "DL", "DT", "FIGCAPTION", "FIGURE",
+    "FOOTER", "H1", "H2", "H3", "H4", "H5", "H6", "HEADER", "HR", "LI", "MAIN", "NAV", "OL", "P",
+    "PRE", "SECTION", "TABLE", "TBODY", "TD", "TFOOT", "TH", "THEAD", "TR", "UL",
+  ]);
   function htmlToPlain(html) {
     const doc = new DOMParser().parseFromString(html, "text/html");
-    return doc.body ? doc.body.textContent || "" : "";
+    if (!doc.body) return "";
+    let out = "";
+    let preDepth = 0;
+    const walk = (node) => {
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const t = child.nodeValue || "";
+          if (preDepth > 0) out += t;              // inside <pre>: keep every space and newline
+          else if (!/^\s*$/.test(t)) out += t;     // real text: keep as-is
+          else if (!/\n/.test(t)) out += t;        // inter-tag whitespace: keep only an inline space
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+          const tag = child.tagName;
+          if (tag === "BR") { out += "\n"; continue; }
+          const block = PLAIN_BLOCK_TAGS.has(tag);
+          if (block && out.length && !out.endsWith("\n")) out += "\n";
+          if (tag === "PRE") preDepth++;
+          walk(child);
+          if (tag === "PRE") preDepth--;
+          if (block && !out.endsWith("\n")) out += "\n";
+        }
+      }
+    };
+    walk(doc.body);
+    return out.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/^\s+|\s+$/g, "");
   }
 
   // Two-stage HTML sanitizer, ported from the desktop app's HtmlSanitizer so both sides of the
@@ -412,13 +450,17 @@
 
   function stripRtf(rtf) {
     // Best-effort RTF -> text: drop hidden groups, control words, and braces, unescape hex bytes.
+    // \par/\pard and \line become newlines; a control word's single trailing delimiter space is eaten
+    // so "\par Text" doesn't leave a stray leading space on the next line.
     return rtf
       .replace(/\{\\\*[^{}]*\}/g, "")
       .replace(/\\'[0-9a-fA-F]{2}/g, "")
-      .replace(/\\par[d]?/g, "\n")
-      .replace(/\\tab/g, "\t")
+      .replace(/\\par[d]?\b ?/g, "\n")
+      .replace(/\\line\b ?/g, "\n")
+      .replace(/\\tab\b ?/g, "\t")
       .replace(/\\[a-zA-Z]+-?\d* ?/g, "")
       .replace(/[{}]/g, "")
+      .replace(/[ \t]+\n/g, "\n")
       .replace(/\r?\n{3,}/g, "\n\n")
       .trim();
   }

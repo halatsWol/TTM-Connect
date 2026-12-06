@@ -74,10 +74,10 @@ Save a selection as another language of an existing template: choose the templat
 
 ---
 
-## Version / release notes  (v1.2.2)
+## Version / release notes  (v1.2.3)
 ```
-• Folders and templates now have real icons in the menu, so names line up and render crisp.
-• Folder names use the regular menu font again; the previous bold look came from substitute characters that looked blurry and uneven.
+• Templates now insert into rich-text editors that run inside a frame, such as TinyMCE-based fields; before, clicking a template there did nothing.
+• Pasting into a plain text field (for example ServiceNow comments or work notes) keeps its line breaks; HTML and RTF templates used to arrive as one run with every paragraph and line break removed.
 
 Requires the free TextTemplateManager desktop app (Windows) — Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or https://github.com/halatsWol/TextTemplateManager-v2
 ```
@@ -171,7 +171,7 @@ Preferences load; "Test connection" reports the app unreachable (expected). A te
 
 PERMISSIONS
 - host http://127.0.0.1/*: the only network access (the local app); no internet host.
-- content script (<all_urls>): records which editable field a context menu opens on, since Firefox doesn't resolve the target of a Shift+F10 menu, and pastes on a template click. Reads no page content, stores nothing, no network requests.
+- content scripts (<all_urls>; plus *://*/* with match_origin_as_fallback, to reach same-origin about:srcdoc/data:/blob: editor frames such as TinyMCE's iframe): record which editable field a context menu opens on, since Firefox doesn't resolve the target of a Shift+F10 menu, and paste on a template click. Read no page content, store nothing, make no network requests.
 - scripting + activeTab: only after a menu click, a one-shot paste or selection read in that tab/frame. Never on page load.
 - contextMenus: the template menu. storage: local settings; storage.session: the language picker's selection (memory only). alarms: menu refresh.
 
@@ -186,9 +186,10 @@ All code is first-party and unminified (src/*.js, *.html, *.css); no remote code
 
 ## Notes to Reviewer  (max 3000 characters; per version: what changed, the testing steps live in the Whiteboard)
 ```
-VERSION 1.2.2: CHANGES SINCE 1.2.1
-- src/background.js: folder and template menu items get per-item icons via the "icons" property of contextMenus.create (Firefox detected via runtime.getBrowserInfo) (new files icons/menu-folder.svg and icons/menu-template.svg, packaged static SVGs). Titles are now plain text: the previous mapping of folder names to Mathematical Sans-Serif Bold code points was removed.
-- Chromium-only code path (unused in Firefox): the title glyph spacing changed.
+VERSION 1.2.3: CHANGES SINCE 1.2.2
+- manifest.json: added a second content_scripts entry (matches *://*/*, all_frames, match_origin_as_fallback: true) so the content script also runs in a page's same-origin child frames that have an opaque origin — about:srcdoc / data: / blob: — such as a TinyMCE editor's iframe. The existing <all_urls> entry (match_about_blank) is unchanged.
+- src/background.js: insertIntoPage/notify no longer abort when scripting.executeScript throws on such an opaque-origin frame; the paste/toast message is still delivered to the content script already present there.
+- src/content.js: inserting into an input/textarea now writes plain text directly (no synthetic paste event), and the HTML->text downgrade keeps line breaks (block boundaries and <br> become newlines); RTF->text now maps \line to a newline too.
 
-No new or changed permissions, no other code changes. The build instructions are unchanged (source submission). Test setup and steps are on the Whiteboard.
+No new or changed permissions (host_permissions is still http://127.0.0.1/* only; the new content_scripts entry adds nothing beyond the existing <all_urls> content-script access). Build instructions unchanged (source submission). Test setup and steps are on the Whiteboard.
 ```

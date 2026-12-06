@@ -288,11 +288,15 @@ async function insertIntoPage(tabId, frameId, payload) {
   const target = { tabId };
   if (frameId != null) target.frameIds = [frameId];
 
+  // Best-effort top-up injection. A declared content script is normally already in the frame — editor
+  // frames with an opaque origin (about:srcdoc / data: / blob:, e.g. TinyMCE) included, reached via
+  // match_origin_as_fallback — and executeScript into such a frame can throw. Don't bail on that: the
+  // script that IS there must still get the message. On a genuinely restricted page there's simply no
+  // receiver and the sendMessage catch below swallows it.
   try {
     await api.scripting.executeScript({ target, files: ["src/content.js"] });
   } catch {
-    // Restricted page (chrome://, addons store, PDF viewer, etc.) — nothing we can do.
-    return;
+    /* already present, or frame not injectable — deliver the message anyway */
   }
   try {
     const opts = frameId != null ? { frameId } : {};
@@ -379,6 +383,10 @@ async function notify(tab, frameId, message) {
   if (frameId != null) target.frameIds = [frameId];
   try {
     await api.scripting.executeScript({ target, files: ["src/content.js"] });
+  } catch {
+    /* already present, or frame not injectable — try the message anyway */
+  }
+  try {
     const opts = frameId != null ? { frameId } : {};
     await api.tabs.sendMessage(tab.id, { type: "ttm-toast", message }, opts);
   } catch {

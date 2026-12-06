@@ -245,7 +245,9 @@ jobs:
           node-version: "24"
       - name: Stage the Firefox build
         run: node scripts/build.mjs firefox
-      # Submits the new version to AMO as a LISTED add-on (AMO signs after review).
+      # Submits the new version to AMO as a LISTED add-on. AMO reviews and signs asynchronously, so
+      # --approval-timeout 0 returns as soon as the upload is accepted instead of blocking (and then
+      # failing) for ~15 min on a review that can't complete in CI.
       # NOTE: the listing must be created once in the AMO dashboard first; this automates updates.
       - name: Submit to AMO
         env:
@@ -255,5 +257,6 @@ jobs:
           npx --yes web-ext@8 sign
           --source-dir build/firefox
           --channel listed
+          --approval-timeout 0
           --api-key "$AMO_JWT_ISSUER"
           --api-secret "$AMO_JWT_SECRET"

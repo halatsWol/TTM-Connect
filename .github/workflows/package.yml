@@ -30,9 +30,9 @@ jobs:
       publish_edge: ${{ steps.targets.outputs.publish_edge }}
       publish_firefox: ${{ steps.targets.outputs.publish_firefox }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
 
@@ -98,7 +98,7 @@ jobs:
           ls -l dist
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: ttm-connect-packages-v${{ env.VERSION }}
           path: dist/*.zip
@@ -144,8 +144,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: store-release
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
       - name: Build + zip the Chromium package
@@ -167,8 +167,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: store-release
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
       - name: Build + zip the Chromium package (Edge is Chromium)
@@ -239,8 +239,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: store-release
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
       - name: Stage the Firefox build

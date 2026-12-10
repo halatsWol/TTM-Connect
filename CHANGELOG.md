@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.3.0 — unreleased
-- Paste profiles (needs the TextTemplateManager release with paste profiles, API protocol 4): the default paste setting lists the app's profiles — Auto, profiles installed in the app, HTML, Markdown, Plaintext — and pastes by profile. Older apps keep working with the fixed paste modes.
+- Paste profiles (needs TextTemplateManager 2.10+, API protocol 4): the default paste setting lists the app's profiles — Auto, profiles installed in the app, HTML, Markdown, Plaintext — and pastes by profile. Older apps keep working with the fixed paste modes.
 - If the chosen profile isn't installed in the app, the app pastes its fallback and a short note on the page says so.
 - Your saved paste mode carries over as the matching profile; RTF becomes Plaintext. HTML/Jira is now called HTML/Atlassian.
 - RTF is gone: no RTF option, no RTF warning toast and no RTF warning setting. Web editors can't use RTF, and the app now answers an RTF request as plain text; RTF from TextTemplateManager 2.9 or older is pasted as its plain text.

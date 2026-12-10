@@ -27,8 +27,8 @@ TTM Connect brings your Marflow Software - TextTemplateManager templates into th
 FEATURES
 • Your full template tree appears as a nested right-click menu, mirroring the folders in the desktop app. Folders carry a folder icon and templates a document icon, so you can tell them apart at a glance.
 • Open the menu with a right-click, the keyboard context-menu key, or Shift+F10.
-• Templates insert with the right formatting for the target — rich HTML (including Jira-tuned output), Markdown, plain text, or RTF.
-• Choose a default paste mode for everything, or let each template use its own.
+• Templates insert with the right formatting for the target — rich HTML (including output tuned for Jira and Confluence), Markdown, plain text, or a paste profile you installed in the app.
+• Choose a default paste profile for everything, or let each template use its own. If a chosen profile isn't installed in the app, its fallback is pasted and a short note tells you so.
 • Ctrl+click a template to paste it as plain text.
 • Multi-language templates: a template kept in several languages opens as a submenu — pick the language to insert, with its default listed first.
 • Select text on a page and choose "Create template from selection" to save it as a new template in the app, keeping its formatting.
@@ -38,8 +38,8 @@ FEATURES
 REQUIREMENTS
 TTM Connect is a companion for the TextTemplateManager desktop app — it does nothing on its own. You need:
 1. The TextTemplateManager desktop application (Windows), from the Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or GitHub (https://github.com/halatsWol/TextTemplateManager-v2). Documentation: https://software.kmarflow.com/TextTemplateManager-v2/
-2. In the app, enable Settings > General > Browser extensions, then copy the shown port and token into this add-on's preferences and click "Test connection".
-Multi-language templates and "Save selection as language of…" need TextTemplateManager 2.8 or newer; everything else also works with older versions.
+2. In the app, enable Settings > General > Browser extensions, then copy the shown token into this add-on's preferences (the port is prefilled with the app's default 47615; change it only if the app shows another) and click "Test connection".
+Paste profiles need TextTemplateManager 2.10 or newer, multi-language templates and "Save selection as language of…" 2.8 or newer; everything else also works with older versions.
 
 HOW IT WORKS & PRIVACY
 The add-on communicates only with the desktop app running on your own computer, over a local loopback connection (127.0.0.1). Nothing is sent to the internet, no account or login is involved, and there is no analytics or tracking of any kind. Your settings stay on your device.
@@ -54,7 +54,7 @@ Upload in this order from `store-assets/screenshots/`.
 
 `01-settings.png`
 ```
-Pair once: enter the port and token from the TextTemplateManager desktop app and click Test connection. The status shows when multi-language templates are available.
+Pair once: enter the token from the TextTemplateManager desktop app and click Test connection. The status shows the app and API version, and which features they support.
 ```
 
 `02-menu.png`
@@ -74,10 +74,14 @@ Save a selection as another language of an existing template: choose the templat
 
 ---
 
-## Version / release notes  (v1.2.3)
+## Version / release notes  (v1.3.0)
 ```
-• Templates now insert into rich-text editors that run inside a frame, such as TinyMCE-based fields; before, clicking a template there did nothing.
-• Pasting into a plain text field (for example ServiceNow comments or work notes) keeps its line breaks; HTML and RTF templates used to arrive as one run with every paragraph and line break removed.
+• Paste profiles (needs TextTemplateManager 2.10+): the default paste setting lists the app's profiles — Auto, profiles installed in the app, HTML, Markdown, Plaintext — and pastes by profile. Older apps keep working with the fixed paste modes.
+• If the chosen profile isn't installed in the app, the app pastes its fallback and a short note on the page says so.
+• Your saved paste mode carries over as the matching profile; RTF becomes Plaintext. HTML/Jira is now called HTML/Atlassian.
+• RTF is gone: no RTF option, warning or setting. Web editors can't use RTF; RTF from TextTemplateManager 2.9 or older is pasted as plain text.
+• The port is prefilled with the app's default 47615, so pairing only needs the token.
+• Test connection shows the API version in use, with a hint when the app and the add-on support different API versions.
 
 Requires the free TextTemplateManager desktop app (Windows) — Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or https://github.com/halatsWol/TextTemplateManager-v2
 ```
@@ -108,15 +112,16 @@ BUILD ENVIRONMENT
 - No dependencies to install: scripts/build.mjs uses only Node's built-in modules (no npm install, no network)
 
 WHAT THE BUILD DOES
-The extension code (everything in src/: *.js, *.html, *.css) and icons/ ship verbatim — no minification, bundling, transpiling, or templating. The only generated file is manifest.json: scripts/build.mjs copies the repo's manifest.json and, for the Firefox target, sets the background key to { "scripts": ["src/background.js"] } (removing the Chrome-only "service_worker" key) while keeping everything else.
+The extension code (everything in src/: *.js, *.html, *.css) and icons/ ship verbatim — no minification, bundling, transpiling, or templating. The only generated file is manifest.json: scripts/build.mjs copies the repo's manifest.json and, for the Firefox target, sets the background key to { "scripts": ["src/background.js"] } (removing the Chrome-only "service_worker" key) while keeping everything else. The repo's manifest carries the dev version 0.0.0; a release build writes the release version into it from the RELEASE_VERSION environment variable (the git tag, e.g. v1.3.0).
 
 STEPS TO REPRODUCE THE SUBMITTED PACKAGE
-1. From the project root, run:
-       node scripts/build.mjs firefox
+1. From the project root, run (with the submitted version):
+       RELEASE_VERSION=v1.3.0 node scripts/build.mjs firefox
+   (Windows PowerShell: $env:RELEASE_VERSION = "v1.3.0"; node scripts/build.mjs firefox)
    This writes build/firefox/ containing the generated manifest.json plus verbatim copies of src/ and icons/.
 2. Zip the CONTENTS of build/firefox/ (so manifest.json is at the archive root), using forward-slash paths:
        cd build/firefox && zip -r ../../ttm-connect-firefox.zip .
-   (On Windows you can instead run: ./package.ps1 -Target firefox)
+   (On Windows you can instead run, after setting RELEASE_VERSION as above: ./package.ps1 -Target firefox)
 
 The resulting archive is content-identical to the submitted add-on.
 ```
@@ -155,41 +160,43 @@ Companion for the Windows desktop app "Marflow Software - TextTemplateManager": 
 TEST SETUP (Windows)
 The add-on talks only to the app's token-protected API on http://127.0.0.1:<port>. Free app: Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or GitHub (https://github.com/halatsWol/TextTemplateManager-v2/releases/latest).
 1. In the app: Settings > General > Browser extensions > enable. It shows a Port (default 47615) and a Token.
-2. Add-on Preferences: enter Port + Token > "Test connection". Expected: "Connected: TextTemplateManager <version>" (app 2.8+ adds "— multi-language templates supported").
+2. Add-on Preferences: enter the Token (Port is prefilled) > "Test connection". Expected: "Connected to TTM v<version>, API v<n>" (v3 = app 2.8+, v4 = app 2.10+).
 3. Create a few templates in a folder or two; give one a second language (app 2.8+).
-Use a regular web page: Firefox runs no add-on scripts on about: pages or AMO.
+Use a regular web page: no add-on scripts run on about: pages or AMO.
 
 TEST STEPS
 1. Right-click a text field: "TTM Connect" mirrors the app's template tree (folders with a folder icon). Click a template: it is inserted at the cursor.
-2. Ctrl+click a template: plain-text paste (Firefox only).
+2. Ctrl+click a template: plain-text paste (Firefox only). App 2.10+: Preferences list the app's profiles.
 3. In a text field press Shift+F10 or the context-menu key > TTM Connect > a template: inserted into that field.
 4. Select text > TTM Connect > "Create template from selection": saved as a new template in the app.
 5. Languages (app 2.8+): the two-language template opens as a submenu, default first. Select text > TTM Connect > "Save selection as language of..." > pick a template and a language (or Detect) > Save. The default text stays unchanged.
 
 WITHOUT THE APP (e.g. non-Windows)
-Preferences load; "Test connection" reports the app unreachable (expected). A text field's menu shows "TTM Connect > Configure...". Apart from noting which field a context menu opens on, the add-on does nothing on a page until a template is clicked.
+Preferences load; "Test connection" reports the app unreachable (expected); a text field's menu shows "TTM Connect > Configure...". Beyond noting which field a context menu opens on, the add-on does nothing until a template is clicked.
 
 PERMISSIONS
-- host http://127.0.0.1/*: the only network access (the local app); no internet host.
+- host http://127.0.0.1/*: the only network access (the local app).
 - content scripts (<all_urls>; plus *://*/* with match_origin_as_fallback, to reach same-origin about:srcdoc/data:/blob: editor frames such as TinyMCE's iframe): record which editable field a context menu opens on, since Firefox doesn't resolve the target of a Shift+F10 menu, and paste on a template click. Read no page content, store nothing, make no network requests.
-- scripting + activeTab: only after a menu click, a one-shot paste or selection read in that tab/frame. Never on page load.
-- contextMenus: the template menu. storage: local settings; storage.session: the language picker's selection (memory only). alarms: menu refresh.
+- scripting + activeTab: only after a menu click, a one-shot paste or selection read in that tab/frame. Never on load.
+- contextMenus: template menu. storage: settings; storage.session: picker selection (memory only). alarms: menu refresh.
 
 DATA & PRIVACY
-No data is collected or leaves the device: no analytics or tracking (data_collection_permissions: none). Port/Token are a local pairing secret, sent only to 127.0.0.1.
+No data is collected or leaves the device; no analytics or tracking (data_collection_permissions: none). Port/Token: a local pairing secret, sent only to 127.0.0.1.
 
 CODE & BUILD
-All code is first-party and unminified (src/*.js, *.html, *.css); no remote code, no third-party libraries. Only manifest.json is generated (scripts/build.mjs, Node 24, no dependencies); build steps are in the source submission.
+All code is first-party and unminified; no remote code or third-party libraries. Only manifest.json is generated (scripts/build.mjs, Node 24, no dependencies); build steps are in the source submission.
 ```
 
 ---
 
 ## Notes to Reviewer  (max 3000 characters; per version: what changed, the testing steps live in the Whiteboard)
 ```
-VERSION 1.2.3: CHANGES SINCE 1.2.2
-- manifest.json: added a second content_scripts entry (matches *://*/*, all_frames, match_origin_as_fallback: true) so the content script also runs in a page's same-origin child frames that have an opaque origin — about:srcdoc / data: / blob: — such as a TinyMCE editor's iframe. The existing <all_urls> entry (match_about_blank) is unchanged.
-- src/background.js: insertIntoPage/notify no longer abort when scripting.executeScript throws on such an opaque-origin frame; the paste/toast message is still delivered to the content script already present there.
-- src/content.js: inserting into an input/textarea now writes plain text directly (no synthetic paste event), and the HTML->text downgrade keeps line breaks (block boundaries and <br> become newlines); RTF->text now maps \line to a newline too.
+VERSION 1.3.0: CHANGES SINCE 1.2.3
+- Connector API protocol 4 (paste profiles) of the TextTemplateManager desktop app; older app versions keep working.
+- src/options.js / options.html: the default paste setting lists the app's paste profiles (GET /profiles on 127.0.0.1) and stores a profile id; settings saved as a paste mode are migrated. Port prefilled with 47615. Test connection shows the API version and, via a second /ping, whether the app offers a newer one. Removed the RTF notice and the RTF-warning setting.
+- src/background.js: /template requests carry profile=<id> next to the legacy mode name; Ctrl+click asks for the Plaintext profile. Same one-time migration of the stored setting.
+- src/content.js: removed the RTF paste path and its warning toast; RTF from older app versions is stripped to plain text. New toast when the app reports that the requested profile isn't installed.
+- src/picker.js: protocol header bumped to 4, port default.
 
-No new or changed permissions (host_permissions is still http://127.0.0.1/* only; the new content_scripts entry adds nothing beyond the existing <all_urls> content-script access). Build instructions unchanged (source submission). Test setup and steps are on the Whiteboard.
+No new or changed permissions, content scripts or hosts (still http://127.0.0.1/* only). The version in the submitted manifest comes from the release tag (RELEASE_VERSION, see the build instructions). Test setup and steps are on the Whiteboard.
 ```

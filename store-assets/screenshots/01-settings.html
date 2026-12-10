@@ -53,7 +53,7 @@
   <div class="canvas">
     <div class="cap">
       <h1>Pair once, paste anywhere</h1>
-      <p>Enter the port and token from the desktop app, then click Test connection.</p>
+      <p>Enter the token from the desktop app, then click Test connection.</p>
     </div>
 
     <div class="win">
@@ -97,7 +97,7 @@
           <label class="field">
             <span>Port</span>
             <input id="port" type="number" value="47615" />
-            <small>The port shown in the app under Settings ▸ General ▸ Browser extensions.</small>
+            <small>The app’s default port. Change it only if the app shows another one under Settings ▸ General ▸ Browser extensions.</small>
           </label>
 
           <label class="field">
@@ -107,28 +107,22 @@
           </label>
 
           <label class="field">
-            <span>Default paste mode</span>
-            <select id="defaultMode">
+            <span>Default paste profile</span>
+            <select id="defaultProfile">
               <option>App default (per template)</option>
               <option>Auto</option>
-              <option>HTML/Jira</option>
+              <option>HTML/Atlassian</option>
               <option>HTML</option>
-              <option>RTF</option>
               <option>Markdown</option>
               <option>Plaintext</option>
             </select>
-            <small>“App default” uses each template’s own mode. Any other choice is enforced for all templates.</small>
-          </label>
-
-          <label class="check">
-            <input id="rtfWarnings" type="checkbox" checked />
-            <span>Show a warning each time an RTF template is pasted</span>
+            <small>“App default” uses each template’s own profile. Any other choice is enforced for all templates.</small>
           </label>
 
           <div class="actions">
             <button class="primary">Save</button>
             <button>Test connection</button>
-            <span class="status ok">Connected: TextTemplateManager 2.8 — multi-language templates supported</span>
+            <span class="status ok">Connected to TTM v2.10.0, API v4 — paste profiles and multi-language templates supported</span>
           </div>
 
           <footer class="foot">

@@ -12,7 +12,7 @@ TTM Connect brings your **Marflow Software · TextTemplateManager** templates in
 2. In the app, open **Settings ▸ General ▸ Browser extensions (beta)** and turn the connector on.
 3. Note the **token** shown there — you'll paste it into the extension once — and the **port** if it isn't the default `47615`.
 
-Insert and save need the template API the app exposes to the connector; **Create template from selection** needs TextTemplateManager with **API protocol 2 or newer**. The **template-language** features — inserting a specific language and **Save selection as language of…** — need **API protocol 3** (TextTemplateManager 2.8 or newer). **Paste profiles** in the options list, and the note about a missing profile, need **API protocol 4** (the TextTemplateManager release with paste profiles). With an older app everything else keeps working; only the newer features are unavailable.
+Insert and save need the template API the app exposes to the connector; **Create template from selection** needs TextTemplateManager with **API protocol 2 or newer**. The **template-language** features — inserting a specific language and **Save selection as language of…** — need **API protocol 3** (TextTemplateManager 2.8 or newer). **Paste profiles** in the options list, and the note about a missing profile, need **API protocol 4** (TextTemplateManager 2.10 or newer). With an older app everything else keeps working; only the newer features are unavailable.
 
 ## Install the extension
 

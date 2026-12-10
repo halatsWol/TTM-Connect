@@ -29,8 +29,8 @@ TTM Connect brings your Marflow Software - TextTemplateManager templates into th
 FEATURES
 • Your full template tree appears as a nested right-click menu, mirroring the folders in the desktop app. Folders carry a folder icon and templates a document icon, so you can tell them apart at a glance.
 • Open the menu with a right-click, the keyboard context-menu key, or Shift+F10.
-• Templates insert with the right formatting for the target — rich HTML (including Jira-tuned output), Markdown, plain text, or RTF.
-• Choose a default paste mode for everything, or let each template use its own.
+• Templates insert with the right formatting for the target — rich HTML (including output tuned for Jira and Confluence), Markdown, plain text, or a paste profile you installed in the app.
+• Choose a default paste profile for everything, or let each template use its own. If a chosen profile isn't installed in the app, its fallback is pasted and a short note tells you so.
 • Multi-language templates: a template kept in several languages opens as a submenu — pick the language to insert, with its default listed first.
 • Select text on a page and choose "Create template from selection" to save it as a new template in the app, keeping its formatting.
 • Choose "Save selection as language of…" to add a selection to an existing template as another language — pick the language, or let it be detected from the text. The template's default text is never changed.
@@ -39,8 +39,8 @@ FEATURES
 REQUIREMENTS
 TTM Connect is a companion for the TextTemplateManager desktop app — it does nothing on its own. You need:
 1. The TextTemplateManager desktop application (Windows), from the Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or GitHub (https://github.com/halatsWol/TextTemplateManager-v2). Documentation: https://software.kmarflow.com/TextTemplateManager-v2/
-2. In the app, enable Settings > General > Browser extensions, then copy the shown port and token into this extension's options and click "Test connection".
-Multi-language templates and "Save selection as language of…" need TextTemplateManager 2.8 or newer; everything else also works with older versions.
+2. In the app, enable Settings > General > Browser extensions, then copy the shown token into this extension's options (the port is prefilled with the app's default 47615; change it only if the app shows another) and click "Test connection".
+Paste profiles need TextTemplateManager 2.10 or newer, multi-language templates and "Save selection as language of…" 2.8 or newer; everything else also works with older versions.
 
 HOW IT WORKS & PRIVACY
 The extension communicates only with the desktop app running on your own computer, over a local loopback connection (127.0.0.1). Nothing is sent to the internet, no account or login is involved, and there is no analytics or tracking of any kind. Your settings stay on your device.
@@ -75,7 +75,7 @@ The right-click context menu is the extension's only user interface. This permis
 
 **storage**
 ```
-Stores the user's settings — the desktop app's port and token, the default paste mode, and the RTF-warning toggle — via chrome.storage.local so they persist between sessions. When the user chooses "Save selection as language of…", the captured selection is held in chrome.storage.session (memory only, cleared when the browser closes) so the picker window can read it. This data stays on the device and is never transmitted anywhere except to the local desktop app.
+Stores the user's settings — the desktop app's port and token, and the default paste profile — via chrome.storage.local so they persist between sessions. When the user chooses "Save selection as language of…", the captured selection is held in chrome.storage.session (memory only, cleared when the browser closes) so the picker window can read it. This data stays on the device and is never transmitted anywhere except to the local desktop app.
 ```
 
 **scripting**

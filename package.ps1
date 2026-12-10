@@ -46,7 +46,6 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     throw "Node.js is required (it performs the per-browser manifest transform). Install from https://nodejs.org/"
 }
 
-$version = (Get-Content (Join-Path $PSScriptRoot "manifest.json") -Raw | ConvertFrom-Json).version
 $dist = Join-Path $PSScriptRoot "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
 
@@ -58,6 +57,8 @@ foreach ($t in $targets) {
     if ($LASTEXITCODE -ne 0) { throw "build.mjs failed for target '$t'" }
 
     $stage = Join-Path $PSScriptRoot "build/$t"
+    # The staged manifest carries RELEASE_VERSION when set, else the repo's dev version.
+    $version = (Get-Content (Join-Path $stage "manifest.json") -Raw | ConvertFrom-Json).version
     $zip = Join-Path $dist "ttm-connect-$t-v$version.zip"
 
     New-ExtensionZip -SourceDir $stage -ZipPath $zip

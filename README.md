@@ -19,7 +19,7 @@ See [PLAN.md](PLAN.md) for the full design.
 - Choosing a template fetches its rendered content from the app and inserts it at the cursor.
 - A template that exists in **several languages** opens as a submenu — pick a language to insert, with
   the default listed first (needs TextTemplateManager with API **protocol 3**, i.e. 2.8+).
-- The paste profile is configurable (see settings): each template's own, or one for all. With TextTemplateManager on API **protocol 4** the list shows the app's paste profiles, including installed ones; with older apps it shows the fixed modes. **Firefox only**: Ctrl+click a template to force Plaintext.
+- The paste profile is configurable (see settings): each template's own, or one for all. With TextTemplateManager on API **protocol 4** (2.10+) the list shows the app's paste profiles, including installed ones; with older apps it shows the fixed modes. **Firefox only**: Ctrl+click a template to force Plaintext.
 - If the chosen profile isn't installed in the app, the app pastes its fallback and the page shows a short note.
 - Select text on a page → **TTM Connect ▸ Create template from selection** saves it as a new
   template in the app, keeping HTML formatting where possible (needs TextTemplateManager with API

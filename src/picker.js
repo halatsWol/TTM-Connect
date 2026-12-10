@@ -7,7 +7,7 @@
 // user retry without reopening.
 const api = globalThis.browser ?? globalThis.chrome;
 const PROTOCOL = "4";
-const DEFAULTS = { port: "", token: "" };
+const DEFAULTS = { port: "47615", token: "" };
 
 const $ = (id) => document.getElementById(id);
 const gateEl = $("gate");
@@ -324,6 +324,7 @@ function saveError(status, reason) {
 // ---- init ----
 async function init() {
   cfg = { ...DEFAULTS, ...(await api.storage.local.get(DEFAULTS)) };
+  cfg.port = cfg.port || DEFAULTS.port;
   if (!cfg.port || !cfg.token) {
     showGate("TTM Connect isn't set up yet. Open the extension settings, enter the port and token, then try again.");
     return;

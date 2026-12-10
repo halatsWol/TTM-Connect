@@ -39,7 +39,7 @@ function itemProps(kind, title) {
 // new template from it).
 const MENU_CONTEXTS = ["editable", "selection"];
 
-const DEFAULTS = { port: "", token: "", defaultMode: "default", defaultProfile: "default", rtfWarnings: true };
+const DEFAULTS = { port: "47615", token: "", defaultMode: "default", defaultProfile: "default", rtfWarnings: true };
 
 // Paste mode names of protocol 3 and older apps (and of settings saved before profiles) as profile ids.
 // RTF is answered as plain text by the app, so it maps to Plaintext.
@@ -73,6 +73,7 @@ function modeForProfile(profile) {
 async function getConfig() {
   const stored = await api.storage.local.get(null);
   const cfg = { ...DEFAULTS, ...stored };
+  cfg.port = cfg.port || DEFAULTS.port;
   if (typeof stored.defaultProfile !== "string") cfg.defaultProfile = profileForMode(stored.defaultMode);
   return cfg;
 }

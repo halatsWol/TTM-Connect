@@ -4,7 +4,7 @@ const api = globalThis.browser ?? globalThis.chrome;
 // Protocol this extension speaks (see background.js). /ping reports the version actually negotiated.
 const PROTOCOL = "4";
 
-const DEFAULTS = { port: "", token: "", defaultMode: "default", defaultProfile: "default", rtfWarnings: true };
+const DEFAULTS = { port: "47615", token: "", defaultMode: "default", defaultProfile: "default", rtfWarnings: true };
 
 // Paste mode names of protocol 3 and older apps (and of settings saved before profiles) as profile ids.
 // RTF is answered as plain text by the app, so it maps to Plaintext.
@@ -127,7 +127,7 @@ async function load() {
   const stored = await api.storage.local.get(null);
   const cfg = { ...DEFAULTS, ...stored };
   if (typeof stored.defaultProfile !== "string") cfg.defaultProfile = profileForMode(stored.defaultMode);
-  portEl.value = cfg.port;
+  portEl.value = cfg.port || DEFAULTS.port;
   tokenEl.value = cfg.token;
   rtfWarningsEl.checked = cfg.rtfWarnings;
   fillProfiles(await fetchProfiles(cfg), cfg.defaultProfile);

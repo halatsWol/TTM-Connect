@@ -61,6 +61,7 @@
       }
 
       if (!ok) toast("TTM Connect: couldn't insert into this field.");
+      else if (payload.notice) toast(payload.notice);
     });
   }
 

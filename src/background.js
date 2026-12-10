@@ -59,6 +59,15 @@ const PROFILE_MODES = {
   "marflow.plaintext": "Plaintext",
 };
 
+// Names for the toast when a profile is missing; installed profiles that aren't here show by id.
+const PROFILE_NAMES = {
+  "marflow.auto": "Auto",
+  "marflow.html-atlassian": "HTML/Atlassian",
+  "marflow.html": "HTML",
+  "marflow.markdown": "Markdown",
+  "marflow.plaintext": "Plaintext",
+};
+
 function profileForMode(mode) {
   if (!mode || mode === "default") return "default";
   return MODE_PROFILES[mode] ?? "default";
@@ -323,6 +332,10 @@ async function pasteTemplate(info, tab) {
     contentType: tpl.contentType,
     mode: tpl.mode,
     rtfWarnings: cfg.rtfWarnings,
+    // Protocol 4: the asked profile (tpl.profile) isn't installed in the app, which sent its fallback.
+    notice: tpl.missing
+      ? `TTM Connect: the paste profile “${PROFILE_NAMES[tpl.profile] ?? tpl.profile}” isn't installed in TTM, so its fallback was pasted.`
+      : "",
     // Firefox: lets the content script resolve the exact target via menus.getTargetElement(), which
     // works even for keyboard-invoked menus (Shift+F10) where focus has left the field.
     targetElementId: info.targetElementId,

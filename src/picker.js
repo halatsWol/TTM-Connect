@@ -6,7 +6,7 @@
 // (protocol 3). The picker does the request itself so it can show the app's refusals and let the
 // user retry without reopening.
 const api = globalThis.browser ?? globalThis.chrome;
-const PROTOCOL = "3";
+const PROTOCOL = "4";
 const DEFAULTS = { port: "", token: "" };
 
 const $ = (id) => document.getElementById(id);

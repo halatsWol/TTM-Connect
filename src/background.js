@@ -39,7 +39,18 @@ function itemProps(kind, title) {
 // new template from it).
 const MENU_CONTEXTS = ["editable", "selection"];
 
-const DEFAULTS = { port: "", token: "", defaultMode: "default", rtfWarnings: true };
+const DEFAULTS = { port: "", token: "", defaultMode: "default", defaultProfile: "default", rtfWarnings: true };
+
+// Paste mode names of protocol 3 and older apps (and of settings saved before profiles) as profile ids.
+// RTF is answered as plain text by the app, so it maps to Plaintext.
+const MODE_PROFILES = {
+  Auto: "marflow.auto",
+  Jira: "marflow.html-atlassian",
+  HTML: "marflow.html",
+  RTF: "marflow.plaintext",
+  Markdown: "marflow.markdown",
+  Plaintext: "marflow.plaintext",
+};
 
 // ---- config ----
 async function getConfig() {
@@ -47,11 +58,21 @@ async function getConfig() {
   return { ...DEFAULTS, ...stored };
 }
 
+// Settings from before profiles only have defaultMode; add the matching profile id once.
+async function migrateConfig() {
+  const stored = await api.storage.local.get(["defaultMode", "defaultProfile"]);
+  if (typeof stored.defaultProfile === "string") return;
+  const mode = stored.defaultMode;
+  const defaultProfile = !mode || mode === "default" ? "default" : MODE_PROFILES[mode] ?? "default";
+  await api.storage.local.set({ defaultProfile });
+}
+
 // ---- API layer ----
-// The protocol version this extension speaks. The app answers v3 (template languages) only when it
-// sees this header and is new enough (TextTemplateManager 2.8+); older apps ignore it and reply v2,
-// which keeps every pre-v3 feature working unchanged. /ping reports the version actually negotiated.
-const PROTOCOL = "3";
+// The protocol version this extension speaks. The app answers at most the version it knows: v4 (paste
+// profiles) from the app with profiles, v3 (template languages) from TextTemplateManager 2.8; older apps
+// ignore the header and reply v2, which keeps every pre-v3 feature working unchanged. /ping reports the
+// version actually negotiated.
+const PROTOCOL = "4";
 
 function baseUrl(cfg) {
   return `http://127.0.0.1:${cfg.port}`;
@@ -442,4 +463,5 @@ api.alarms.onAlarm.addListener((alarm) => {
 setInterval(rebuildMenu, 15000);
 
 // Build once when the worker spins up.
+migrateConfig().catch(() => {});
 rebuildMenu();

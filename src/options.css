@@ -12,6 +12,7 @@
   --warn-fg: #4a3b00;
   --ok: #107c10;
   --err: #a4262c;
+  --hint: #b35c00;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -26,6 +27,7 @@
     --warn-fg: #f5e6a8;
     --ok: #4ac94a;
     --err: #f1707b;
+    --hint: #f0a24a;
   }
 }
 
@@ -99,6 +101,7 @@ button:hover { filter: brightness(1.05); }
 .status { font-size: 13px; }
 .status.ok { color: var(--ok); }
 .status.err { color: var(--err); }
+.status .hint { display: block; color: var(--hint); }
 
 .foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; }
 .foot a { color: var(--accent); }

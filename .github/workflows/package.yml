@@ -22,6 +22,11 @@ on:
 permissions:
   contents: write
 
+# The repo's manifest.json carries a dev version; on a tag run scripts/build.mjs stamps the tag's
+# version into every staged manifest, so the tag is the only version source.
+env:
+  RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -90,7 +95,7 @@ jobs:
       - name: Zip packages
         run: |
           set -euo pipefail
-          VERSION="$(node -p "require('./manifest.json').version")"
+          VERSION="$(node -p "require('./build/chromium/manifest.json').version")"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           mkdir -p dist
           (cd build/chromium && zip -qr "../../dist/ttm-connect-chromium-v$VERSION-unsigned.zip" .)

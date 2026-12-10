@@ -108,7 +108,7 @@ built-in `Compress-Archive`.
 - **Run manually** (Actions ▸ Package extension ▸ Run workflow) → uploads the zips as build
   artifacts only (never publishes).
 
-Keep the tag in sync with the `version` in `manifest.json`.
+The tag is the version: CI writes it into the packaged manifests. The repo's `manifest.json` keeps the dev version `0.0.0`, which local builds and unpacked loads show.
 
 ## Publishing to stores (CI)
 

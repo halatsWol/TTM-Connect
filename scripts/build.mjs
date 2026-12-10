@@ -11,6 +11,9 @@
 // Output: build/<target>/ containing the tailored manifest + the runtime files. Zipping is left to
 // the caller (package.ps1 locally, `zip` in CI) so no zip dependency is needed here.
 //
+// The repo's manifest carries a dev version (0.0.0). A release build gets its version from the tag:
+// RELEASE_VERSION=v1.3.0 (CI sets it on tag runs) is written into each staged manifest.
+//
 // Usage: node scripts/build.mjs [chromium|firefox]   (no arg = both)
 
 import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync } from "node:fs";
@@ -19,6 +22,16 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const base = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
+
+const release = (process.env.RELEASE_VERSION || "").replace(/^v/, "");
+if (release) {
+  // Stores accept 1-4 dot-separated integers only, so a tag like v1.3.0-beta can't ship.
+  if (!/^\d+(\.\d+){0,3}$/.test(release)) {
+    console.error(`RELEASE_VERSION "${process.env.RELEASE_VERSION}" is not a store version (e.g. v1.3.0)`);
+    process.exit(1);
+  }
+  base.version = release;
+}
 
 // Runtime files that belong in the shipped package (docs/scripts are excluded on purpose).
 const INCLUDE = ["src", "icons"];

@@ -9,20 +9,21 @@ Store listing text lives in [`store-assets/`](../store-assets/) (`listing-chrome
 
 ## How a release is published
 
-1. Bump `version` in [`manifest.json`](../manifest.json).
-2. Commit, then tag and push:
+1. Commit, then tag and push. The tag is the version: CI writes it into the packaged manifests (via
+   `RELEASE_VERSION` in [`scripts/build.mjs`](../scripts/build.mjs)); the repo's
+   [`manifest.json`](../manifest.json) keeps the dev version `0.0.0`.
    ```bash
    git tag v0.1.1
    git push origin v0.1.1
    ```
-3. [`.github/workflows/package.yml`](../.github/workflows/package.yml) builds both zips, attaches
+2. [`.github/workflows/package.yml`](../.github/workflows/package.yml) builds both zips, attaches
    them to a GitHub Release, then runs the three publish jobs.
-4. Each publish job waits on the **`store-release`** GitHub Environment. Approve it under
+3. Each publish job waits on the **`store-release`** GitHub Environment. Approve it under
    **Settings ▸ Environments ▸ store-release** (add yourself as a required reviewer once) and it goes
    live. A tag whose secrets are missing simply fails that one job; the others still run.
 
-> The tag version and `manifest.json` version must match, and each new release must have a **higher**
-> version than what is already live on every store.
+> The tag must be a plain store version (`vX.Y.Z`, 1-4 numbers; no `-beta` suffix), and each new
+> release must have a **higher** version than what is already live on every store.
 
 ---
 

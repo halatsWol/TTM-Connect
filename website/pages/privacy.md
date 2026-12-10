@@ -7,8 +7,7 @@ TTM Connect is built to keep your data on your own computer. It collects nothing
 The extension saves only your settings, in the browser's local storage (`storage.local`), on your device:
 
 - the desktop app's **port** and **token** (your local pairing secret),
-- the **default paste mode**,
-- the **Show RTF paste warnings** toggle.
+- the **default paste profile** (and the matching paste mode name, for older apps).
 
 These persist across browser and extension updates and are never sent anywhere except, for the port and token, to the desktop app on your own PC.
 

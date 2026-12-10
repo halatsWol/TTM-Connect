@@ -10,10 +10,10 @@ The extension talks only to the desktop app over the local loopback, so all of t
 
 1. **The app is running.** TextTemplateManager must be open on the same PC as the browser.
 2. **The connector is on.** In the app: **Settings ▸ General ▸ Browser extensions (beta)** — turn it on.
-3. **The port matches.** Copy the port shown there (default `47615`) into the extension's options exactly.
+3. **The port matches.** The extension starts with the app's default `47615`; if the app shows another port, enter that one exactly.
 4. **The token matches.** Copy the token too; it's sent as `x-ttm-token`. If you regenerated it in the app, update the extension.
 
-Then click **Test connection** again — it should report **Connected: TextTemplateManager**, with the app's version. A security tool that blocks loopback connections can also get in the way; allow the app's local port if you use one.
+Then click **Test connection** again — it should report **Connected to TTM**, with the app's version and API version. A security tool that blocks loopback connections can also get in the way; allow the app's local port if you use one.
 
 ### The submenu shows only "Configure…"
 
@@ -27,12 +27,16 @@ Saving a selection needs TextTemplateManager with **API protocol 2 or newer**. U
 
 ### I picked a template but nothing was pasted
 
-- **RTF into a web editor.** Most web editors ignore RTF. Set the template (or the default paste mode) to **HTML** or **Jira** for rich web paste — see [Paste modes](manual.md#paste-modes).
+- **Plain text where you expected formatting.** A template set to plain text or Markdown pastes as text, and so does RTF from TextTemplateManager 2.9 or older. Set the template (or the default paste profile) to **HTML** or **HTML/Atlassian** for rich web paste — see [Paste profiles](manual.md#paste-profiles).
 - **The field lost focus.** Insertion goes to the field you opened the menu in. If focus moved, click back into the field and open the menu again.
 
 ### Ctrl+click → plain text does nothing on Chrome or Edge
 
-That's expected. **Ctrl+click to force plain text works on Firefox only.** Chromium doesn't pass modifier keys to context-menu clicks, so on Chrome/Edge a click always uses the configured default mode. To paste plain text there, set the template's mode (or the default paste mode) to plain text.
+That's expected. **Ctrl+click to force plain text works on Firefox only.** Chromium doesn't pass modifier keys to context-menu clicks, so on Chrome/Edge a click always uses the configured default profile. To paste plain text there, set the template's profile (or the default paste profile) to Plaintext.
+
+### "The paste profile … isn't installed in TTM"
+
+The profile you chose in the options (or the template's own profile) isn't installed in the app, so the app pasted its fallback instead. Install the profile in the app again, or pick another default paste profile in the options.
 
 ### A new or renamed template isn't in the menu yet
 
@@ -48,7 +52,7 @@ The more exactly you describe what happened, the faster it can be fixed:
 
 - **Which browser and version** (Chrome, Edge or Firefox), and the **extension version**.
 - **The desktop app version** (**Help ▸ About**), and whether the connector is enabled.
-- **What you did**, step by step: which site and field, which template, and the paste mode.
+- **What you did**, step by step: which site and field, which template, and the paste profile.
 - **What you expected** and **what happened instead** — with the exact text of any message.
 - For a connection problem, what **Test connection** reports on the options page.
 

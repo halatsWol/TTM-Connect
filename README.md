@@ -19,7 +19,8 @@ See [PLAN.md](PLAN.md) for the full design.
 - Choosing a template fetches its rendered content from the app and inserts it at the cursor.
 - A template that exists in **several languages** opens as a submenu — pick a language to insert, with
   the default listed first (needs TextTemplateManager with API **protocol 3**, i.e. 2.8+).
-- Paste mode is configurable (see settings); **Firefox only**: Ctrl+click a template to force Plaintext.
+- The paste profile is configurable (see settings): each template's own, or one for all. With TextTemplateManager on API **protocol 4** the list shows the app's paste profiles, including installed ones; with older apps it shows the fixed modes. **Firefox only**: Ctrl+click a template to force Plaintext.
+- If the chosen profile isn't installed in the app, the app pastes its fallback and the page shows a short note.
 - Select text on a page → **TTM Connect ▸ Create template from selection** saves it as a new
   template in the app, keeping HTML formatting where possible (needs TextTemplateManager with API
   protocol 2+).
@@ -34,7 +35,7 @@ See [PLAN.md](PLAN.md) for the full design.
    [GitHub releases](https://github.com/halatsWol/TextTemplateManager-v2/releases), and see its
    [documentation](https://software.kmarflow.com/TextTemplateManager-v2/).
 2. In the app, enable the connector under **Settings ▸ General ▸ Browser extensions (beta)**.
-3. Note the **port** (default 47615) and **token** shown there.
+3. Note the **token** shown there, and the **port** if it isn't the default 47615.
 
 ## Install (unpacked, for development)
 
@@ -57,24 +58,23 @@ See [PLAN.md](PLAN.md) for the full design.
 
 | Setting | Meaning |
 | --- | --- |
-| **Port** | The connector port from the app. Empty by default. |
+| **Port** | The connector port from the app. 47615 (the app's default) unless changed. |
 | **API token** | The `x-ttm-token` from the app. Empty by default. |
-| **Default paste mode** | `App default` defers to each template's own mode; any other value is enforced for all templates. |
-| **Show RTF paste warnings** | Toast shown whenever a template is pasted as RTF (web editors usually can't render RTF). |
+| **Default paste profile** | `App default` defers to each template's own profile; any other value is enforced for all templates. Settings saved by earlier versions as a paste mode are converted to the matching profile (RTF becomes Plaintext). |
+
+**Test connection** shows the app version and the API version in use, and a hint when the app and the extension support different API versions.
 
 Settings are stored per-machine in `storage.local` and persist across browser and extension updates.
 
 ## Notes & limitations
 
-- **Ctrl+click → Plaintext** works on Firefox only. Chromium doesn't expose modifier keys to context
-  menu clicks, so on Chrome/Edge a normal click always uses the configured default mode.
+- **Ctrl+click → Plaintext** works on Firefox only. Chromium doesn't expose modifier keys to context menu clicks, so on Chrome/Edge a normal click always uses the configured default profile.
 - **Keyboard context menu:** works via the keyboard **context-menu key**, **Shift+F10**, and the
   mouse on Chrome, Edge, and Firefox. On Firefox, Shift+F10 is handled by a content script the Firefox
   build registers (the `contextmenu` DOM event captures the field, which the click path can't on that
   key) — this is why the **Firefox** package asks for access to website data. The Chrome/Edge package
   carries no such permission; there Shift+F10 already resolved the field without it.
-- **RTF** is kept as RTF and placed on the synthetic paste as `text/rtf` (with a best-effort plain
-  text fallback). Most web editors ignore RTF — use **HTML/Jira** for rich web paste.
+- **No RTF:** the app answers an RTF request as plain text. If TextTemplateManager 2.9 or older still sends RTF (a template set to RTF), its text is pasted as plain text. Use **HTML/Atlassian** or **HTML** for rich web paste.
 - The template menu refreshes the moment it opens on Firefox, and on Chrome/Edge when you switch back
   to the browser or change tabs — plus on install/startup and settings change. A 15-second refresh
   runs during active use, with a 1-minute wake as the idle fallback (the shortest a published MV3

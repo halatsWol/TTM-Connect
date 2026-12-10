@@ -17,9 +17,9 @@ Target browsers: **Chrome, Microsoft Edge (Chromium), and Firefox** from a singl
 | Menu refresh | Firefox: rebuild on `menus.onShown` (instant). Chromium: rebuild on window-focus + tab-switch (debounced), since it has no `onShown`. Both: install/startup/save + a 15s interval while active + 1-min alarm to wake an idle worker. |
 | Ctrl+click → Plaintext | Single shared handler reading `info.modifiers`. Works on Firefox; silently inert on Chrome/Edge (accepted restriction). |
 | Insertion | Synthetic `paste` event (DataTransfer) → fallback `execCommand` → fallback `setRangeText` |
-| RTF mode | Kept as RTF (no downgrade). Warn on every RTF paste; warning is dismissable via a setting. Options shows warning text when RTF is the chosen default. |
+| RTF | Dropped. The app answers an RTF request as `text/plain` in every protocol; RTF still sent by TTM 2.9 and older is stripped to plain text. No RTF option, warning or setting. |
 | Config store | `chrome.storage.local` (per-machine, persists across restarts/updates) |
-| Defaults | `port = ""`, `token = ""`, `defaultMode = "default"`, `rtfWarnings = true` |
+| Defaults | `port = "47615"`, `token = ""`, `defaultProfile = "default"`, `defaultMode = "default"` (legacy name kept next to the profile id) |
 | Scope (v1) | Context menu only — no toolbar popup / quick-search |
 | Cross-engine shim | Vendored `webextension-polyfill` so one codebase uses `browser.*` everywhere |
 
@@ -27,26 +27,30 @@ Target browsers: **Chrome, Microsoft Edge (Chromium), and Firefox** from a singl
 
 ## 2. The connector API (verified against the app source)
 
-Base: `http://127.0.0.1:<port>/`, header `x-ttm-token: <token>`, CORS pre-approved for extension origins.
+Base: `http://127.0.0.1:<port>/` (default port 47615), headers `x-ttm-token: <token>` and `x-ttm-protocol: 4`, CORS pre-approved for extension origins.
 
-- `GET /ping` → `{app, version, protocol:1}` — health/pairing.
-- `GET /pastemodes` → ordered ids: `Auto, Jira, HTML, RTF, Markdown, Plaintext` (Jira label = "HTML/Jira").
-- `GET /tree` → nested `{id, name, type:"folder"|"template", defaultMode?, source, children?}` — the menu.
-- `GET /template?id=<guid>&mode=<mode>` → `{content, contentType, mode}`.
-  `mode` = a pastemode id, or `default`/omitted to use the template's own default.
+**Protocol negotiation:** the app answers the asked protocol capped at its newest; without the header it answers v2. v2 adds `POST /template` (create), v3 template languages (TTM 2.8+), v4 paste profiles. `/ping` reports the negotiated version.
+
+- `GET /ping` → `{app, version, protocol}` — health/pairing. Test connection also asks with `x-ttm-protocol: 999` to learn the app's newest protocol, for the "newer API" hint.
+- `GET /profiles` (v4 only) → `[{id, name, contentType}]`: Auto, the installed profiles by name, then HTML, Markdown, Plaintext (no RTF).
+- `GET /pastemodes` → ordered `{id, label}`: `Auto, Jira, HTML, RTF, Markdown, Plaintext`. Used for the options list against apps older than v4, shown by profile id; RTF is left out.
+- `GET /tree` → nested `{id, name, type:"folder"|"template", defaultMode?, source, children?}` — the menu. v3 adds `languages`, v4 adds `profile` (the template's own) and `missing: true` when that profile isn't installed.
+- `GET /template?id=<guid>&mode=<mode>&profile=<id>[&langId=<id>]` → `{content, contentType, mode}`. `profile` (v4) wins over `mode`; `default` or empty means the template's own. A malformed `profile` is a 400. v4 replies add `profile` (what was asked for) and `missing: true` when it isn't installed and its fallback was sent; `mode` is the legacy name of what was asked for. An RTF request is answered as `text/plain`.
+
+Profile ids: `marflow.auto`, `marflow.html`, `marflow.html-atlassian` (HTML/Atlassian, formerly HTML/Jira), `marflow.rtf`, `marflow.markdown`, `marflow.plaintext`; installed profiles have their own ids.
 
 `contentType` → how to insert:
 
-| contentType | modes | insertion |
+| contentType | profiles | insertion |
 |---|---|---|
-| `text/html` | Auto / HTML / Jira | synthetic paste with `text/html` |
+| `text/html` | Auto / HTML / HTML/Atlassian | synthetic paste with `text/html` |
 | `text/markdown` | Markdown | insert markdown source as text |
-| `text/plain` | Plaintext | insert as plain text |
-| `application/rtf` | RTF | kept as RTF; carried in the paste `DataTransfer` as `text/rtf` (+ plain-text fallback). Editors that don't accept RTF fall back to the plain text. Warning shown on each RTF paste (see §7/§5). |
+| `text/plain` | Plaintext (and RTF requests) | insert as plain text |
+| `application/rtf` | RTF from TTM 2.9 and older only | stripped to plain text, inserted as text |
 
-**Default-mode setting → API:** options `defaultMode = "default"` sends `mode=default` (each template's
-own mode wins). Any other value sends that id, enforcing it for every template. Ctrl+click (Firefox)
-overrides to `Plaintext` for that one click.
+**Default-profile setting → API:** each paste sends both `mode=<legacy name>` and, unless the setting is `default`, `profile=<id>`, so no `/ping` is needed first: a v4 app takes the profile, an older one ignores it and goes by the mode name. Installed profiles have no mode name and send `mode=default`. Ctrl+click (Firefox) asks for `marflow.plaintext` / `Plaintext` for that one click.
+
+**Migration:** a stored `defaultMode` from before profiles becomes `defaultProfile`: Auto → `marflow.auto`, Jira → `marflow.html-atlassian`, HTML → `marflow.html`, Markdown → `marflow.markdown`, Plaintext and RTF → `marflow.plaintext`, `default` stays `default`. An old `rtfWarnings` value is ignored.
 
 ---
 
@@ -109,16 +113,10 @@ Notes:
 ## 5. Options page
 
 Fields (stored in `storage.local`):
-- **Port** — number, default empty.
+- **Port** — number, prefilled with 47615.
 - **API token** — the `x-ttm-token`, default empty.
-- **Default paste mode** — dropdown: `App default (per template)` + live list from `/pastemodes`.
-  When **RTF** is selected, an inline warning block appears beneath the dropdown:
-  *"RTF is a clipboard format for native apps (Word, Outlook). Most web editors (incl. Jira) can't
-  render it and will fall back to plain text. Pick HTML/Jira for rich web paste."*
-- **Show RTF paste warnings** — checkbox, default **on** (`rtfWarnings`). When off, the per-paste
-  RTF toast (§7) is suppressed.
-- **Test connection** — calls `/ping`; shows `app + version`, warns if `protocol !== 1`, and reports
-  401 (bad token) / connection-refused (app not running) clearly.
+- **Default paste profile** — dropdown: `App default (per template)` + the list from `/profiles` (v4) or `/pastemodes` (older), or a built-in fallback list when the app is unreachable. A saved profile the list doesn't offer stays selectable, marked "(not listed by the app)". Saves `defaultProfile` and the matching `defaultMode`.
+- **Test connection** — calls `/ping`; shows "Connected to TTM v<version>, API v<n>" and what that API adds, an amber hint when the app is older (newer TTM adds …) or offers a newer API than v4, a red warning for an unknown protocol, and reports 401 (bad token) / connection-refused (app not running) clearly.
 
 On save: write `storage.local`; `storage.onChanged` in the background triggers `rebuildMenu()`.
 
@@ -141,17 +139,15 @@ On save: write `storage.local`; `storage.onChanged` in the background triggers `
   wake an idle worker.
 - `menus.onClicked`:
   1. Ignore non-`tpl:*` ids.
-  2. `mode = config.defaultMode`; **if `info.modifiers?.includes("Ctrl")` → `mode = "Plaintext"`**
-     (Firefox only; `modifiers` is `undefined` on Chromium, so the line is a no-op there).
-  3. `GET /template?id=<guid>&mode=<mode>`.
-  4. `scripting.executeScript` into `tab.id` + `info.frameId` (so Jira iframes work), then
-     `tabs.sendMessage` the `{content, contentType}` payload.
+  2. `profile = config.defaultProfile`; **if `info.modifiers?.includes("Ctrl")` → `profile = "marflow.plaintext"`** (Firefox only; `modifiers` is `undefined` on Chromium, so the line is a no-op there).
+  3. `GET /template?id=<guid>&mode=<legacy name>&profile=<id>` (see §2).
+  4. `scripting.executeScript` into `tab.id` + `info.frameId` (so Jira iframes work), then `tabs.sendMessage` the `{content, contentType, notice}` payload; `notice` is set when the reply has `missing: true`.
 
 ---
 
 ## 7. Content script — insertion
 
-Receives `{content, contentType}`; inserts into `document.activeElement`:
+Receives `{content, contentType, notice}`; inserts into `document.activeElement`:
 
 1. Not editable → show a brief on-page notice, bail.
 2. `text/html` → build `DataTransfer` (`text/html` + plain-text fallback), dispatch
@@ -161,14 +157,8 @@ Receives `{content, contentType}`; inserts into `document.activeElement`:
    - `<input>`/`<textarea>` → `setRangeText(...)` + dispatch `input`.
    - `contenteditable` → paste event with `text/plain`.
 4. Fallbacks if nothing changed → `execCommand("insertHTML"|"insertText")`.
-5. `application/rtf` → put the RTF on the `DataTransfer` as `text/rtf` **plus** a plain-text fallback,
-   then dispatch the paste. Editors that accept RTF use it; the rest fall back to plain text.
-   Unless `rtfWarnings` is off, show a brief toast: *"Pasted as RTF — many web editors can't render
-   RTF and may show plain text instead."*
-
-The background passes `rtfWarnings` (from `storage.local`) in the message payload. The content script
-decides to warn based on the **effective returned mode** (`template.mode === "RTF"`), so it also fires
-for templates whose own default is RTF when the setting is `App default (per template)`.
+5. `application/rtf` (TTM 2.9 and older only) → strip to plain text (font/colour tables, control words, braces) and insert as text.
+6. After a successful insert, show `notice` as a brief toast: the asked profile isn't installed in TTM, so its fallback was pasted.
 
 ---
 
@@ -189,9 +179,9 @@ Reuse the TextTemplateManager app icon (the rounded "TTM" tile, `design/logo/log
 ## 9. Testing (against the running app: use the port + token shown in the desktop app's settings)
 
 1. Chrome: `chrome://extensions` → Developer mode → Load unpacked → `ttm-connect/`.
-2. Options → set port/token → **Test connection** → expect `TextTemplateManager <version> protocol 1`.
+2. Options → set token (port prefilled) → **Test connection** → expect `Connected to TTM v<version>, API v4`.
 3. Right-click a `<textarea>` → tree renders as nested submenus.
-4. Click a template → verify insert; try each default-mode setting.
+4. Click a template → verify insert; try each default paste profile, and one that isn't installed (expect the fallback and the note).
 5. Jira comment editor → insert an HTML/Jira template → verify formatting/panels survive.
 6. Firefox: `about:debugging` → Load Temporary Add-on → `manifest.json`; repeat + Ctrl+click → plaintext.
 7. Edge: same as Chrome; confirm Ctrl+click is inert, everything else works.

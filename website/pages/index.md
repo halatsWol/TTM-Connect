@@ -21,15 +21,15 @@ The **TTM Connect** submenu mirrors the folders in the desktop app, nested just 
 
 ### Formatting lands intact
 
-Lists, links, headings and Jira panels come through as designed. Each template inserts as HTML, Jira, Markdown, plain text or RTF.
+Lists, links, headings and Jira panels come through as designed. Each template inserts as HTML, HTML/Atlassian, Markdown, plain text, or through a paste profile installed in the app.
 </div>
 
 <div class="mf-feature" markdown>
 :material-tune:{ .mf-icon }
 
-### Paste modes your way
+### Paste profiles your way
 
-Let every template use its own mode, or set one default for all. On Firefox, Ctrl+click any template to force plain text.
+Let every template use its own paste profile, or set one default for all. On Firefox, Ctrl+click any template to force plain text.
 </div>
 
 <div class="mf-feature" markdown>
@@ -91,7 +91,7 @@ Install it from your browser's store, then pair it with the app in two fields. T
 
 <div class="mf-docs" markdown>
 
-[:material-book-open-variant: **User manual**<br><span>Install, pair with the app, insert templates, paste modes, settings and limits.</span>](manual.md)
+[:material-book-open-variant: **User manual**<br><span>Install, pair with the app, insert templates, paste profiles, settings and limits.</span>](manual.md)
 
 [:material-lifebuoy: **Help & troubleshooting**<br><span>Can't connect, an empty menu, nothing pasted — and how to report a problem.</span>](help.md)
 

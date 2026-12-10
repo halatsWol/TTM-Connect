@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — unreleased
+- Paste profiles (needs the TextTemplateManager release with paste profiles, API protocol 4): the default paste setting lists the app's profiles — Auto, profiles installed in the app, HTML, Markdown, Plaintext — and pastes by profile. Older apps keep working with the fixed paste modes.
+- If the chosen profile isn't installed in the app, the app pastes its fallback and a short note on the page says so.
+- Your saved paste mode carries over as the matching profile; RTF becomes Plaintext. HTML/Jira is now called HTML/Atlassian.
+- RTF is gone: no RTF option, no RTF warning toast and no RTF warning setting. Web editors can't use RTF, and the app now answers an RTF request as plain text; RTF from TextTemplateManager 2.9 or older is pasted as its plain text.
+- The port is prefilled with the app's default 47615, so pairing only needs the token.
+- Test connection shows the API version in use, with a hint when the app and the extension support different API versions.
+
+Requires the free TextTemplateManager desktop app (Windows) — Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or https://github.com/halatsWol/TextTemplateManager-v2
+
 ## 1.2.3 — 2026-12-06
 - Insert now works in rich-text editors that run inside a frame, such as TinyMCE fields (e.g. TrueAct tickets); before, clicking a template there did nothing.
 - Pasting into a plain text field (such as ServiceNow's Additional comments or Work notes) keeps its line breaks. HTML and RTF templates used to arrive as a single run with every paragraph and line break removed.

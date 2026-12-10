@@ -43,7 +43,7 @@
       }
       el.focus();
 
-      const { content, contentType, rtfWarnings } = payload;
+      const { content, contentType } = payload;
       let ok;
       if (contentType === "text/html") {
         // Defense in depth: strip anything executable before inserting app HTML into the page, in case
@@ -51,10 +51,8 @@
         const safe = sanitizeHtml(content);
         ok = pasteRich(el, safe, htmlToPlain(safe));
       } else if (contentType === "application/rtf") {
-        ok = pasteRtf(el, content);
-        if (rtfWarnings) {
-          toast("Pasted as RTF — many web editors can't render RTF and may show plain text instead.");
-        }
+        // Only TTM 2.9 and older still send RTF (a template set to RTF); paste its text.
+        ok = insertPlain(el, stripRtf(content));
       } else {
         // text/plain, text/markdown — insert the source as plain text.
         ok = insertPlain(el, content);
@@ -142,19 +140,6 @@
 
     // Fallbacks for a contenteditable that didn't consume the paste.
     if (execInsert("insertHTML", html)) return true;
-    return insertPlain(el, plain);
-  }
-
-  // ---- RTF (kept as RTF; text/plain fallback is a best-effort strip) ----
-  function pasteRtf(el, rtf) {
-    const plain = stripRtf(rtf);
-    // input/textarea can't hold RTF — insert the plain-text form (newlines preserved) directly.
-    if (!el.isContentEditable) return insertPlain(el, plain);
-
-    const dt = new DataTransfer();
-    dt.setData("text/rtf", rtf);
-    dt.setData("text/plain", plain);
-    if (firePaste(el, dt)) return true;
     return insertPlain(el, plain);
   }
 
@@ -454,6 +439,7 @@
     // \par/\pard and \line become newlines; a control word's single trailing delimiter space is eaten
     // so "\par Text" doesn't leave a stray leading space on the next line.
     return rtf
+      .replace(/\{\\(?:fonttbl|colortbl|stylesheet)(?:[^{}]|\{[^{}]*\})*\}/g, "")
       .replace(/\{\\\*[^{}]*\}/g, "")
       .replace(/\\'[0-9a-fA-F]{2}/g, "")
       .replace(/\\par[d]?\b ?/g, "\n")

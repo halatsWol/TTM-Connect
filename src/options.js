@@ -4,7 +4,7 @@ const api = globalThis.browser ?? globalThis.chrome;
 // Protocol this extension speaks (see background.js). /ping reports the version actually negotiated.
 const PROTOCOL = "4";
 
-const DEFAULTS = { port: "47615", token: "", defaultMode: "default", defaultProfile: "default", rtfWarnings: true };
+const DEFAULTS = { port: "47615", token: "", defaultMode: "default", defaultProfile: "default" };
 
 // Paste mode names of protocol 3 and older apps (and of settings saved before profiles) as profile ids.
 // RTF is answered as plain text by the app, so it maps to Plaintext.
@@ -47,8 +47,6 @@ const $ = (id) => document.getElementById(id);
 const portEl = $("port");
 const tokenEl = $("token");
 const profileEl = $("defaultProfile");
-const rtfWarnEl = $("rtfWarn");
-const rtfWarningsEl = $("rtfWarnings");
 const statusEl = $("status");
 
 function setStatus(text, kind, hint) {
@@ -68,7 +66,6 @@ function currentConfig() {
     token: tokenEl.value.trim(),
     defaultProfile: profileEl.value || "default",
     defaultMode: modeForProfile(profileEl.value),
-    rtfWarnings: rtfWarningsEl.checked,
   };
 }
 
@@ -86,11 +83,6 @@ function fillProfiles(profiles, selected) {
   selected = selected || "default";
   if (![...profileEl.options].some((o) => o.value === selected)) add(selected, `${selected} (not listed by the app)`);
   profileEl.value = selected;
-  updateRtfNotice();
-}
-
-function updateRtfNotice() {
-  rtfWarnEl.hidden = profileEl.value !== "RTF";
 }
 
 async function getJson(cfg, path) {
@@ -129,7 +121,6 @@ async function load() {
   if (typeof stored.defaultProfile !== "string") cfg.defaultProfile = profileForMode(stored.defaultMode);
   portEl.value = cfg.port || DEFAULTS.port;
   tokenEl.value = cfg.token;
-  rtfWarningsEl.checked = cfg.rtfWarnings;
   fillProfiles(await fetchProfiles(cfg), cfg.defaultProfile);
 }
 
@@ -188,7 +179,6 @@ async function test() {
   }
 }
 
-profileEl.addEventListener("change", updateRtfNotice);
 $("save").addEventListener("click", save);
 $("test").addEventListener("click", test);
 

@@ -39,7 +39,7 @@ function itemProps(kind, title) {
 // new template from it).
 const MENU_CONTEXTS = ["editable", "selection"];
 
-const DEFAULTS = { port: "47615", token: "", defaultMode: "default", defaultProfile: "default", rtfWarnings: true };
+const DEFAULTS = { port: "47615", token: "", defaultMode: "default", defaultProfile: "default" };
 
 // Paste mode names of protocol 3 and older apps (and of settings saved before profiles) as profile ids.
 // RTF is answered as plain text by the app, so it maps to Plaintext.
@@ -331,7 +331,6 @@ async function pasteTemplate(info, tab) {
     content: tpl.content,
     contentType: tpl.contentType,
     mode: tpl.mode,
-    rtfWarnings: cfg.rtfWarnings,
     // Protocol 4: the asked profile (tpl.profile) isn't installed in the app, which sent its fallback.
     notice: tpl.missing
       ? `TTM Connect: the paste profile “${PROFILE_NAMES[tpl.profile] ?? tpl.profile}” isn't installed in TTM, so its fallback was pasted.`

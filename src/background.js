@@ -51,20 +51,37 @@ const MODE_PROFILES = {
   Markdown: "marflow.markdown",
   Plaintext: "marflow.plaintext",
 };
+const PROFILE_MODES = {
+  "marflow.auto": "Auto",
+  "marflow.html-atlassian": "Jira",
+  "marflow.html": "HTML",
+  "marflow.markdown": "Markdown",
+  "marflow.plaintext": "Plaintext",
+};
+
+function profileForMode(mode) {
+  if (!mode || mode === "default") return "default";
+  return MODE_PROFILES[mode] ?? "default";
+}
+
+// Installed profiles have no mode name; an older app then uses each template's own.
+function modeForProfile(profile) {
+  return PROFILE_MODES[profile] ?? "default";
+}
 
 // ---- config ----
 async function getConfig() {
-  const stored = await api.storage.local.get(DEFAULTS);
-  return { ...DEFAULTS, ...stored };
+  const stored = await api.storage.local.get(null);
+  const cfg = { ...DEFAULTS, ...stored };
+  if (typeof stored.defaultProfile !== "string") cfg.defaultProfile = profileForMode(stored.defaultMode);
+  return cfg;
 }
 
 // Settings from before profiles only have defaultMode; add the matching profile id once.
 async function migrateConfig() {
   const stored = await api.storage.local.get(["defaultMode", "defaultProfile"]);
   if (typeof stored.defaultProfile === "string") return;
-  const mode = stored.defaultMode;
-  const defaultProfile = !mode || mode === "default" ? "default" : MODE_PROFILES[mode] ?? "default";
-  await api.storage.local.set({ defaultProfile });
+  await api.storage.local.set({ defaultProfile: profileForMode(stored.defaultMode) });
 }
 
 // ---- API layer ----
@@ -265,8 +282,11 @@ menus.onClicked.addListener(async (info, tab) => {
     await openSaveLanguagePicker(tab, info);
     return;
   }
-  if (typeof id !== "string" || !id.startsWith("tpl:")) return;
+  if (typeof id === "string" && id.startsWith("tpl:")) await pasteTemplate(info, tab);
+});
 
+async function pasteTemplate(info, tab) {
+  const id = info.menuItemId;
   // id is "tpl:<guid>" (insert the default) or "tpl:<guid>:<langId>" (insert one language). GUIDs
   // carry no ':', so the first ':' after the guid separates the optional language id.
   const rest = id.slice(4);
@@ -275,12 +295,15 @@ menus.onClicked.addListener(async (info, tab) => {
   const langId = sep >= 0 ? rest.slice(sep + 1) : null;
   const cfg = await getConfig();
 
-  let mode = cfg.defaultMode || "default";
+  let profile = cfg.defaultProfile || "default";
   // Firefox provides modifier keys on menu clicks; Chromium does not (info.modifiers is undefined),
   // so Ctrl+click -> Plaintext lights up only where the browser supports it.
-  if (info.modifiers && info.modifiers.includes("Ctrl")) mode = "Plaintext";
+  if (info.modifiers && info.modifiers.includes("Ctrl")) profile = "marflow.plaintext";
 
-  let path = `/template?id=${encodeURIComponent(guid)}&mode=${encodeURIComponent(mode)}`;
+  // Both are sent, so no /ping is needed first: a protocol 4 app takes the profile id over the mode, an
+  // older one ignores the profile and goes by the mode name. "default" means the template's own.
+  let path = `/template?id=${encodeURIComponent(guid)}&mode=${encodeURIComponent(modeForProfile(profile))}`;
+  if (profile !== "default") path += `&profile=${encodeURIComponent(profile)}`;
   if (langId) path += `&langId=${encodeURIComponent(langId)}`;
 
   let tpl;
@@ -303,7 +326,7 @@ menus.onClicked.addListener(async (info, tab) => {
     // works even for keyboard-invoked menus (Shift+F10) where focus has left the field.
     targetElementId: info.targetElementId,
   });
-});
+}
 
 async function insertIntoPage(tabId, frameId, payload) {
   const target = { tabId };

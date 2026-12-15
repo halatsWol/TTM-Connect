@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 — unreleased
+## 1.3.0 — 2026-12-15
 - Paste profiles (needs TextTemplateManager 2.10+, API protocol 4): the default paste setting lists the app's profiles — Auto, profiles installed in the app, HTML, Markdown, Plaintext — and pastes by profile. Older apps keep working with the fixed paste modes.
 - If the chosen profile isn't installed in the app, the app pastes its fallback and a short note on the page says so.
 - Your saved paste mode carries over as the matching profile; RTF becomes Plaintext. HTML/Jira is now called HTML/Atlassian.

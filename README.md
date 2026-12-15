@@ -34,7 +34,7 @@ See [PLAN.md](PLAN.md) for the full design.
    the [Microsoft Store](https://apps.microsoft.com/detail/9NMBSZLLLN6V) or
    [GitHub releases](https://github.com/halatsWol/TextTemplateManager-v2/releases), and see its
    [documentation](https://software.kmarflow.com/TextTemplateManager-v2/).
-2. In the app, enable the connector under **Settings ▸ General ▸ Browser extensions (beta)**.
+2. In the app, turn on **Enable browser connector** under **Settings ▸ Integrations**.
 3. Note the **token** shown there, and the **port** if it isn't the default 47615.
 
 ## Install (unpacked, for development)

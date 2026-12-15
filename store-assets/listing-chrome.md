@@ -39,7 +39,7 @@ FEATURES
 REQUIREMENTS
 TTM Connect is a companion for the TextTemplateManager desktop app — it does nothing on its own. You need:
 1. The TextTemplateManager desktop application (Windows), from the Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or GitHub (https://github.com/halatsWol/TextTemplateManager-v2). Documentation: https://software.kmarflow.com/TextTemplateManager-v2/
-2. In the app, enable Settings > General > Browser extensions, then copy the shown token into this extension's options (the port is prefilled with the app's default 47615; change it only if the app shows another) and click "Test connection".
+2. In the app, turn on Settings > Integrations > "Enable browser connector", then copy the shown token into this extension's options (the port is prefilled with the app's default 47615; change it only if the app shows another) and click "Test connection".
 Paste profiles need TextTemplateManager 2.10 or newer, multi-language templates and "Save selection as language of…" 2.8 or newer; everything else also works with older versions.
 
 HOW IT WORKS & PRIVACY

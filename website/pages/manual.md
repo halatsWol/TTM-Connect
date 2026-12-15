@@ -9,7 +9,7 @@ TTM Connect brings your **Marflow Software · TextTemplateManager** templates in
 ## What you need
 
 1. The **TextTemplateManager** desktop application (Windows). Get it from the [Microsoft Store](https://apps.microsoft.com/detail/9NMBSZLLLN6V) or [GitHub releases](https://github.com/halatsWol/TextTemplateManager-v2/releases), and run it. Its [documentation](https://software.kmarflow.com/TextTemplateManager-v2/) covers setup and the connector.
-2. In the app, open **Settings ▸ General ▸ Browser extensions (beta)** and turn the connector on.
+2. In the app, open **Settings ▸ Integrations** and turn on **Enable browser connector**.
 3. Note the **token** shown there — you'll paste it into the extension once — and the **port** if it isn't the default `47615`.
 
 Insert and save need the template API the app exposes to the connector; **Create template from selection** needs TextTemplateManager with **API protocol 2 or newer**. The **template-language** features — inserting a specific language and **Save selection as language of…** — need **API protocol 3** (TextTemplateManager 2.8 or newer). **Paste profiles** in the options list, and the note about a missing profile, need **API protocol 4** (TextTemplateManager 2.10 or newer). With an older app everything else keeps working; only the newer features are unavailable.
@@ -32,7 +32,7 @@ Open the extension's options — **Chrome/Edge:** Details ▸ Extension options;
 
 [![The options page: port, token and Test connection](images/01-settings.png)](images/01-settings.png)
 
-1. **Port** — prefilled with the app's default `47615`. Change it only if **Settings ▸ General ▸ Browser extensions** in the app shows another port.
+1. **Port** — prefilled with the app's default `47615`. Change it only if **Settings ▸ Integrations** in the app shows another port.
 2. **API token** — the token shown next to it. It's sent as the `x-ttm-token` header on every request.
 3. Click **Test connection**. It should report **Connected to TTM**, with the running app's version and the API version in use. A second line in amber points out when the app and the extension support different API versions — for example, that a newer app adds paste profiles.
 4. **Save**.

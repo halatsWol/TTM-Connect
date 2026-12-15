@@ -9,7 +9,7 @@ Answers to common questions. The [user manual](manual.md) has the full details.
 The extension talks only to the desktop app over the local loopback, so all of these have to line up:
 
 1. **The app is running.** TextTemplateManager must be open on the same PC as the browser.
-2. **The connector is on.** In the app: **Settings ▸ General ▸ Browser extensions (beta)** — turn it on.
+2. **The connector is on.** In the app: **Settings ▸ Integrations** — turn on **Enable browser connector**.
 3. **The port matches.** The extension starts with the app's default `47615`; if the app shows another port, enter that one exactly.
 4. **The token matches.** Copy the token too; it's sent as `x-ttm-token`. If you regenerated it in the app, update the extension.
 

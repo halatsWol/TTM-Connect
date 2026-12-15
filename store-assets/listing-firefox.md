@@ -38,7 +38,7 @@ FEATURES
 REQUIREMENTS
 TTM Connect is a companion for the TextTemplateManager desktop app — it does nothing on its own. You need:
 1. The TextTemplateManager desktop application (Windows), from the Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or GitHub (https://github.com/halatsWol/TextTemplateManager-v2). Documentation: https://software.kmarflow.com/TextTemplateManager-v2/
-2. In the app, enable Settings > General > Browser extensions, then copy the shown token into this add-on's preferences (the port is prefilled with the app's default 47615; change it only if the app shows another) and click "Test connection".
+2. In the app, turn on Settings > Integrations > "Enable browser connector", then copy the shown token into this add-on's preferences (the port is prefilled with the app's default 47615; change it only if the app shows another) and click "Test connection".
 Paste profiles need TextTemplateManager 2.10 or newer, multi-language templates and "Save selection as language of…" 2.8 or newer; everything else also works with older versions.
 
 HOW IT WORKS & PRIVACY
@@ -159,7 +159,7 @@ Companion for the Windows desktop app "Marflow Software - TextTemplateManager": 
 
 TEST SETUP (Windows)
 The add-on talks only to the app's token-protected API on http://127.0.0.1:<port>. Free app: Microsoft Store (https://apps.microsoft.com/detail/9NMBSZLLLN6V) or GitHub (https://github.com/halatsWol/TextTemplateManager-v2/releases/latest).
-1. In the app: Settings > General > Browser extensions > enable. It shows a Port (default 47615) and a Token.
+1. In the app: Settings > Integrations > turn on "Enable browser connector"; note Port (default 47615) and Token.
 2. Add-on Preferences: enter the Token (Port is prefilled) > "Test connection". Expected: "Connected to TTM v<version>, API v<n>" (v3 = app 2.8+, v4 = app 2.10+).
 3. Create a few templates in a folder or two; give one a second language (app 2.8+).
 Use a regular web page: no add-on scripts run on about: pages or AMO.
